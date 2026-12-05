@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      lang="ru">
+<h:head>
+    <title>Структура компании — ЛР1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <h:outputStylesheet library="styles" name="app.css"/>
+</h:head>
+<h:body>
+    <main class="page">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Архитектура корпоративных систем · ЛР1</p>
+                <h1>Структура компании</h1>
+                <p class="intro">Подразделения и сотрудники организации</p>
+            </div>
+            <h:link outcome="/index.xhtml"
+                    value="Обновить данные"
+                    styleClass="button"/>
+        </header>
+
+        <h:messages id="messages" globalOnly="true" layout="list" styleClass="messages"
+                    errorClass="message-error" infoClass="message-success"/>
+
+        <h:panelGroup layout="block" rendered="#{homeView.loadFailed}">
+            <section class="message-error" role="alert">
+                <h2>Не удалось загрузить данные</h2>
+                <p>Повторите попытку позже с помощью кнопки «Обновить данные».</p>
+            </section>
+        </h:panelGroup>
+
+        <h:panelGroup layout="block" rendered="#{not homeView.loadFailed}">
+            <dl class="summary">
+                <div>
+                    <dt>Подразделения</dt>
+                    <dd><h:outputText id="departmentCount" value="#{homeView.departmentCount}"/></dd>
+                </div>
+                <div>
+                    <dt>Сотрудники</dt>
+                    <dd><h:outputText id="employeeCount" value="#{homeView.employeeCount}"/></dd>
+                </div>
+            </dl>
+
+            <section class="card" aria-labelledby="departments-title">
+                <div class="section-heading">
+                    <h2 id="departments-title">Подразделения</h2>
+                    <h:link outcome="/department.xhtml" value="Добавить подразделение"
+                            styleClass="button button-secondary"/>
+                </div>
+                <p class="section-description">Отступ показывает уровень вложенности подразделения.</p>
+                <h:panelGroup rendered="#{empty homeView.departments}">
+                    <p class="empty-state">Подразделений пока нет.</p>
+                </h:panelGroup>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Список подразделений">
+                    <h:dataTable id="departmentsTable"
+                                 value="#{homeView.departments}"
+                                 var="department"
+                                 rendered="#{not empty homeView.departments}"
+                                 styleClass="data-table">
+                        <h:column>
+                            <f:facet name="header">Название</f:facet>
+                            <h:panelGroup layout="block" styleClass="department-label"
+                                          style="--depth: #{homeView.departmentDepth(department.id)}">
+                                <h:outputText value="↳ " rendered="#{not empty department.parent}" styleClass="tree-branch"/>
+                                <h:outputText value="#{department.name}"/>
+                                <h:outputText value="Корень" rendered="#{empty department.parent}" styleClass="root-badge"/>
+                            </h:panelGroup>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Родительское подразделение</f:facet>
+                            <h:outputText value="#{empty department.parent ? '—' : department.parent.name}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Описание</f:facet>
+                            <h:outputText value="#{empty department.description ? '—' : department.description}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Действия</f:facet>
+                            <div class="row-actions">
+                                <h:link outcome="/department.xhtml" value="Изменить" styleClass="text-link">
+                                    <f:param name="id" value="#{department.id}"/>
+                                </h:link>
+                                <h:link outcome="/department.xhtml" fragment="delete-section" value="Удалить"
+                                        rendered="#{not empty department.parent}" styleClass="text-link text-danger">
+                                    <f:param name="id" value="#{department.id}"/>
+                                </h:link>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </section>
+
+            <section class="card" aria-labelledby="employees-title">
+                <div class="section-heading">
+                    <h2 id="employees-title">Сотрудники</h2>
+                    <h:link outcome="/employee.xhtml" value="Добавить сотрудника" styleClass="button button-secondary"/>
+                </div>
+                <h:panelGroup rendered="#{empty homeView.employees}">
+                    <p class="empty-state">Сотрудников пока нет.</p>
+                </h:panelGroup>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Список сотрудников">
+                    <h:dataTable id="employeesTable"
+                                 value="#{homeView.employees}"
+                                 var="employee"
+                                 rendered="#{not empty homeView.employees}"
+                                 styleClass="data-table">
+                        <h:column>
+                            <f:facet name="header">ФИО</f:facet>
+                            <h:outputText value="#{employee.fullName}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Должность</f:facet>
+                            <h:outputText value="#{employee.jobTitle}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Подразделение</f:facet>
+                            <h:outputText value="#{employee.department.name}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Email</f:facet>
+                            <h:outputText value="#{employee.email}"/>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Действия</f:facet>
+                            <div class="row-actions">
+                                <h:link outcome="/employee.xhtml" value="Изменить" styleClass="text-link">
+                                    <f:param name="id" value="#{employee.id}"/>
+                                </h:link>
+                                <h:link outcome="/employee.xhtml" fragment="delete-section" value="Удалить" styleClass="text-link text-danger">
+                                    <f:param name="id" value="#{employee.id}"/>
+                                </h:link>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </section>
+
+            <p class="updated-at">
+                Данные получены: <h:outputText id="serverTime" value="#{homeView.serverTime}"/>
+            </p>
+        </h:panelGroup>
+    </main>
+</h:body>
+</html>

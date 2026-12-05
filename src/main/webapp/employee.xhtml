@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:pt="jakarta.faces.passthrough"
+      lang="ru">
+<f:metadata>
+    <f:viewParam name="id" value="#{employeeView.requestedId}"
+                 converterMessage="Некорректный идентификатор сотрудника."
+                 validatorMessage="Некорректный идентификатор сотрудника.">
+        <f:validateLongRange minimum="1"/>
+    </f:viewParam>
+    <f:viewAction action="#{employeeView.load}" onPostback="false"/>
+</f:metadata>
+<h:head>
+    <title>Сотрудник — Структура компании</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <h:outputStylesheet library="styles" name="app.css"/>
+</h:head>
+<h:body>
+    <main class="page page-form">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Структура компании</p>
+                <h1>Сотрудник</h1>
+            </div>
+            <h:link outcome="/index.xhtml" value="К списку" styleClass="button button-secondary"/>
+        </header>
+
+        <h:messages id="messages" layout="list" styleClass="messages"
+                    errorClass="message-error" infoClass="message-success"/>
+
+        <h:panelGroup layout="block" rendered="#{employeeView.formReady}">
+            <section class="card" aria-labelledby="form-title">
+                <h2 id="form-title">
+                    <h:outputText value="#{employeeView.editing ? 'Редактирование карточки' : 'Новый сотрудник'}"/>
+                </h2>
+                <h:form id="employeeForm">
+                    <div class="field">
+                        <h:outputLabel for="fullName" value="ФИО"/>
+                        <h:inputText id="fullName" value="#{employeeView.fullName}" required="true"
+                                     requiredMessage="Поле «ФИО» обязательно." maxlength="200"
+                                     validatorMessage="Поле «ФИО»: не более 200 символов.">
+                            <f:validateLength maximum="200"/>
+                        </h:inputText>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="email" value="Email"/>
+                        <h:inputText id="email" value="#{employeeView.email}" required="true" pt:type="email"
+                                     requiredMessage="Введите email." maxlength="254"
+                                     validatorMessage="Email: не более 254 символов.">
+                            <f:validateLength maximum="254"/>
+                        </h:inputText>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="jobTitle" value="Должность"/>
+                        <h:inputText id="jobTitle" value="#{employeeView.jobTitle}" required="true"
+                                     requiredMessage="Поле «Должность» обязательно." maxlength="120"
+                                     validatorMessage="Поле «Должность»: не более 120 символов.">
+                            <f:validateLength maximum="120"/>
+                        </h:inputText>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="department" value="Подразделение"/>
+                        <h:selectOneMenu id="department" value="#{employeeView.departmentId}" required="true"
+                                         requiredMessage="Выберите подразделение сотрудника."
+                                         validator="#{employeeView.validateDepartmentSelection}">
+                            <f:selectItem itemLabel="Выберите подразделение" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{employeeView.departments}" var="department"
+                                           itemValue="#{department.id}" itemLabel="#{employeeView.departmentLabel(department)}"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="form-actions">
+                        <h:commandButton id="save" value="Сохранить" action="#{employeeView.save}" styleClass="button"/>
+                        <h:link outcome="/index.xhtml" value="Отмена" styleClass="button button-secondary"/>
+                    </div>
+                </h:form>
+            </section>
+
+            <h:panelGroup layout="block" rendered="#{employeeView.editing}">
+                <section id="delete-section" class="card danger-card" aria-labelledby="delete-title">
+                    <h2 id="delete-title">Удаление сотрудника</h2>
+                    <p>Будет удалена карточка: <strong><h:outputText value="#{employeeView.fullName}"/></strong>.</p>
+                    <h:form id="employeeDeleteForm">
+                        <div class="confirmation">
+                            <h:selectBooleanCheckbox id="confirm" value="#{employeeView.deleteConfirmed}"/>
+                            <h:outputLabel for="confirm" value="Подтверждаю удаление сотрудника"/>
+                        </div>
+                        <h:commandButton id="delete" value="Удалить сотрудника"
+                                         action="#{employeeView.delete}" styleClass="button button-danger"/>
+                    </h:form>
+                </section>
+            </h:panelGroup>
+        </h:panelGroup>
+    </main>
+</h:body>
+</html>

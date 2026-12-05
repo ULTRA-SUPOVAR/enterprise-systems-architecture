@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      lang="ru">
+<f:metadata>
+    <f:viewParam name="id" value="#{departmentView.requestedId}"
+                 converterMessage="Некорректный идентификатор подразделения."
+                 validatorMessage="Некорректный идентификатор подразделения.">
+        <f:validateLongRange minimum="1"/>
+    </f:viewParam>
+    <f:viewAction action="#{departmentView.load}" onPostback="false"/>
+</f:metadata>
+<h:head>
+    <title>Подразделение — Структура компании</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <h:outputStylesheet library="styles" name="app.css"/>
+</h:head>
+<h:body>
+    <main class="page page-form">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Структура компании</p>
+                <h1>Подразделение</h1>
+            </div>
+            <h:link outcome="/index.xhtml" value="К списку" styleClass="button button-secondary"/>
+        </header>
+
+        <h:messages id="messages" layout="list" styleClass="messages"
+                    errorClass="message-error" infoClass="message-success"/>
+
+        <h:panelGroup layout="block" rendered="#{departmentView.formReady}">
+            <section class="card" aria-labelledby="form-title">
+                <h2 id="form-title">
+                    <h:outputText value="#{departmentView.editing ? 'Редактирование' : 'Новое подразделение'}"/>
+                </h2>
+                <h:form id="departmentForm">
+                    <div class="field">
+                        <h:outputLabel for="name" value="Название"/>
+                        <h:inputText id="name" value="#{departmentView.name}"
+                                     required="true" requiredMessage="Введите название подразделения."
+                                     maxlength="120" validatorMessage="Название не должно быть длиннее 120 символов.">
+                            <f:validateLength maximum="120"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="field">
+                        <h:outputLabel for="description" value="Описание"/>
+                        <h:inputTextarea id="description" value="#{departmentView.description}"
+                                         rows="4" validatorMessage="Описание не должно быть длиннее 500 символов.">
+                            <f:validateLength maximum="500"/>
+                        </h:inputTextarea>
+                        <span class="field-hint">Необязательно, до 500 символов.</span>
+                    </div>
+
+                    <h:panelGroup layout="block" styleClass="field"
+                                  rendered="#{not departmentView.rootDepartment}">
+                        <h:outputLabel for="parent" value="Родительское подразделение"/>
+                        <h:selectOneMenu id="parent" value="#{departmentView.parentId}"
+                                         validator="#{departmentView.validateParentSelection}"
+                                         required="true" requiredMessage="Выберите родительское подразделение."
+                                         validatorMessage="Выберите допустимое родительское подразделение.">
+                            <f:selectItem itemLabel="Выберите подразделение" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{departmentView.parentOptions}" var="parent"
+                                           itemValue="#{parent.id}" itemLabel="#{departmentView.parentLabel(parent)}"/>
+                        </h:selectOneMenu>
+                        <span class="field-hint">Сам отдел и его дочерние подразделения исключены из списка.</span>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" styleClass="root-note"
+                                  rendered="#{departmentView.rootDepartment}">
+                        Корневое подразделение не имеет родителя. Его перемещение запрещено.
+                    </h:panelGroup>
+
+                    <div class="form-actions">
+                        <h:commandButton id="save" value="Сохранить"
+                                         action="#{departmentView.save}" styleClass="button"/>
+                        <h:link outcome="/index.xhtml" value="Отмена" styleClass="button button-secondary"/>
+                    </div>
+                </h:form>
+            </section>
+
+            <h:panelGroup layout="block" rendered="#{departmentView.editing and not departmentView.rootDepartment}">
+                <section id="delete-section" class="card danger-card" aria-labelledby="delete-title">
+                    <h2 id="delete-title">Удаление подразделения</h2>
+                    <p>Будет удалено подразделение: <strong><h:outputText value="#{departmentView.name}"/></strong>.</p>
+                    <p class="section-description">Удаление возможно только без сотрудников и дочерних подразделений.</p>
+                    <h:form id="departmentDeleteForm">
+                        <div class="confirmation">
+                            <h:selectBooleanCheckbox id="confirm" value="#{departmentView.deleteConfirmed}"/>
+                            <h:outputLabel for="confirm" value="Подтверждаю удаление подразделения"/>
+                        </div>
+                        <h:commandButton id="delete" value="Удалить подразделение"
+                                         action="#{departmentView.delete}" styleClass="button button-danger"/>
+                    </h:form>
+                </section>
+            </h:panelGroup>
+        </h:panelGroup>
+    </main>
+</h:body>
+</html>

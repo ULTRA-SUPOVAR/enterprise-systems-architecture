@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN"
+        "https://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <!-- Ресурсы сервера для asadmin add-resources; драйвер и алиас нужны заранее.
+         Пароля здесь нет. Файл не применяется автоматически при загрузке WAR. -->
+    <jdbc-connection-pool name="Lab1Pool"
+                          datasource-classname="org.postgresql.ds.PGSimpleDataSource"
+                          res-type="javax.sql.DataSource"
+                          steady-pool-size="2"
+                          max-pool-size="8"
+                          max-wait-time-in-millis="10000">
+        <property name="serverName" value="127.0.0.1"/>
+        <property name="portNumber" value="5432"/>
+        <property name="databaseName" value="lab1"/>
+        <property name="user" value="lab1_user"/>
+        <property name="password" value="${ALIAS=lab1-db-password}"/>
+    </jdbc-connection-pool>
+    <jdbc-resource jndi-name="jdbc/Lab1DS" pool-name="Lab1Pool"/>
+</resources>
