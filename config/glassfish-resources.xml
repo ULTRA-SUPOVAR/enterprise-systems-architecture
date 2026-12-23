@@ -2,8 +2,7 @@
 <!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN"
         "https://glassfish.org/dtds/glassfish-resources_1_5.dtd">
 <resources>
-    <!-- Ресурсы сервера для asadmin add-resources; драйвер и алиас нужны заранее.
-         Пароля здесь нет. Файл не применяется автоматически при загрузке WAR. -->
+    <!-- Ресурсы сервера для asadmin add-resources -->
     <jdbc-connection-pool name="Lab1Pool"
                           datasource-classname="org.postgresql.ds.PGSimpleDataSource"
                           res-type="javax.sql.DataSource"
