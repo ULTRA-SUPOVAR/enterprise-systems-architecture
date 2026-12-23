@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Структура компании — ЛР2</title>
+    <title>Структура компании — ЛР3</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <main class="page">
     <header class="page-header">
         <div>
-            <p class="eyebrow">Архитектура корпоративных систем · ЛР2</p>
+            <p class="eyebrow">Архитектура корпоративных систем · ЛР3</p>
             <h1>Структура компании</h1>
             <p class="intro">Подразделения и сотрудники организации</p>
         </div>
         <a th:href="@{/}" class="button">Обновить данные</a>
     </header>
+    <nav class="form-actions" aria-label="Данные в XML">
+        <a th:href="@{/api/departments(format='xml')}" class="button button-secondary">Подразделения (XML)</a>
+        <a th:href="@{/api/employees(format='xml')}" class="button button-secondary">Сотрудники (XML)</a>
+    </nav>
     <p th:if="${success}" th:text="${success}" class="message-success" role="status"></p>
     <p th:if="${error}" th:text="${error}" class="message-error" role="alert"></p>
     <dl class="summary">
