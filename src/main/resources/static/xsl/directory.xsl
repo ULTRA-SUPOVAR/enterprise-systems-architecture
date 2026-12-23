@@ -12,7 +12,7 @@
             <body>
                 <main class="page">
                     <header class="page-header"><div>
-                        <p class="eyebrow">Структура компании · ЛР3</p>
+                        <p class="eyebrow">Структура компании · ЛР4</p>
                         <h1>Справочник организации</h1>
                     </div></header>
                     <nav class="form-actions" aria-label="Навигация">

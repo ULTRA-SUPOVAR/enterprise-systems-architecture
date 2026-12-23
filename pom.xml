@@ -10,8 +10,8 @@
     </parent>
     <groupId>ru.lab2</groupId>
     <artifactId>organization-directory</artifactId>
-    <version>3.0-SNAPSHOT</version>
-    <name>LR3 Organization REST API</name>
+    <version>4.0-SNAPSHOT</version>
+    <name>LR4 Organization JMS Events</name>
     <description>Справочник подразделений и сотрудников на Spring</description>
     <properties><java.version>21</java.version></properties>
     <dependencies>
@@ -21,10 +21,13 @@
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
         <dependency><groupId>tools.jackson.dataformat</groupId><artifactId>jackson-dataformat-xml</artifactId></dependency>
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+        <dependency><groupId>org.springframework</groupId><artifactId>spring-jms</artifactId></dependency>
+        <dependency><groupId>org.glassfish.mq</groupId><artifactId>mq-client</artifactId><version>6.9.0</version></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-mail</artifactId></dependency>
         <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
     </dependencies>
     <build>
-        <finalName>lab3</finalName>
+        <finalName>lab4</finalName>
         <plugins>
             <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
         </plugins>

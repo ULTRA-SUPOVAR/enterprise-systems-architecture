@@ -3,6 +3,9 @@ package ru.lab2.organization.service;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
+import ru.lab2.organization.messaging.ChangeEvent;
+import static ru.lab2.organization.messaging.ChangeEvent.Operation.*;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
@@ -29,9 +32,11 @@ public class OrganizationService {
     private EntityManager entityManager;
 
     private final Validator validator;
+    private final ApplicationEventPublisher events;
 
-    public OrganizationService(Validator validator) {
+    public OrganizationService(Validator validator, ApplicationEventPublisher events) {
         this.validator = validator;
+        this.events = events;
     }
 
     public List<Department> findDepartments() {
@@ -100,6 +105,7 @@ public class OrganizationService {
         department.setParent(parent);
         entityManager.persist(department);
         entityManager.flush();
+        events.publishEvent(ChangeEvent.of(INSERT, department));
         return department.getId();
     }
 
@@ -126,6 +132,7 @@ public class OrganizationService {
         department.setDescription(normalizedDescription);
         department.setParent(parent);
         entityManager.flush();
+        events.publishEvent(ChangeEvent.of(UPDATE, department));
     }
 
     @Transactional
@@ -147,8 +154,10 @@ public class OrganizationService {
         if (employees > 0) {
             throw new BusinessException("В подразделении есть сотрудники. Сначала переведите или удалите их.");
         }
+        ChangeEvent event = ChangeEvent.of(DELETE, department);
         entityManager.remove(department);
         entityManager.flush();
+        events.publishEvent(event);
     }
 
     public Employee findEmployee(Long id) {
@@ -180,8 +189,11 @@ public class OrganizationService {
     @Transactional
     public void deleteEmployee(Long id) {
         lockRoot();
-        entityManager.remove(findEmployee(id));
+        Employee employee = findEmployee(id);
+        ChangeEvent event = ChangeEvent.of(DELETE, employee);
+        entityManager.remove(employee);
         entityManager.flush();
+        events.publishEvent(event);
     }
 
     private Long saveEmployee(Long id, String fullName, String email, String jobTitle, Long departmentId) {
@@ -218,6 +230,7 @@ public class OrganizationService {
             entityManager.persist(employee);
         }
         entityManager.flush();
+        events.publishEvent(ChangeEvent.of(id == null ? INSERT : UPDATE, employee));
         return employee.getId();
     }
 
