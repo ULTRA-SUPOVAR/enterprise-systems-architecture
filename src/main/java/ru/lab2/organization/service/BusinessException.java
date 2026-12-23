@@ -1,11 +1,8 @@
-package ru.lab1.organization.service;
-
-import jakarta.ejb.ApplicationException;
+package ru.lab2.organization.service;
 
 import java.io.Serial;
 
-/** Ожидаемая ошибка бизнес-правил с откатом транзакции. */
-@ApplicationException(rollback = true)
+/** Ошибка бизнес-правил. */
 public class BusinessException extends RuntimeException {
 
     @Serial

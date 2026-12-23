@@ -1,6 +1,6 @@
-package ru.lab1.organization.web;
+package ru.lab2.organization.web;
 
-import ru.lab1.organization.model.Department;
+import ru.lab2.organization.model.Department;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

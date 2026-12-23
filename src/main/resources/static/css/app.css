@@ -231,6 +231,10 @@ h2 {
     resize: vertical;
 }
 
+.field .invalid {
+    border-color: #a53131;
+}
+
 .field-hint,
 .root-note {
     color: #52677b;

@@ -8,8 +8,8 @@ BEGIN;
 
 DO $$
 BEGIN
-    IF current_database() <> 'lab1' OR current_user <> 'lab1_user' THEN
-        RAISE EXCEPTION 'Подключитесь к базе lab1 под пользователем lab1_user';
+    IF current_database() <> 'lab2' OR current_user <> 'lab2_user' THEN
+        RAISE EXCEPTION 'Подключитесь к базе lab2 под пользователем lab2_user';
     END IF;
     IF EXISTS (SELECT 1 FROM public.departments)
        OR EXISTS (SELECT 1 FROM public.employees) THEN
@@ -18,11 +18,9 @@ BEGIN
 END;
 $$;
 
--- Уровень 0: единственный корень.
 INSERT INTO public.departments (name, description, parent_id)
 VALUES ('ООО «Рога и Копыта»', 'Корневой узел учебной организации', NULL);
 
--- Уровень 1: идентификатор корня получаем запросом, а не задаём вручную.
 INSERT INTO public.departments (name, description, parent_id)
 SELECT sample.name, sample.description, root.id
 FROM (VALUES
@@ -34,7 +32,6 @@ CROSS JOIN public.departments AS root
 WHERE root.parent_id IS NULL
 ORDER BY sample.sort_order;
 
--- Уровень 2. Родителя ищем именно среди непосредственных детей корня.
 INSERT INTO public.departments (name, description, parent_id)
 SELECT sample.name, sample.description, parent.id
 FROM (VALUES
@@ -48,8 +45,6 @@ JOIN public.departments AS root
     ON root.id = parent.parent_id AND root.parent_id IS NULL
 ORDER BY sample.sort_order;
 
--- Сотрудников сопоставляем с полным путём к подразделению.
--- Это не требует глобально уникальных названий подразделений.
 WITH RECURSIVE department_paths AS (
     SELECT id, ARRAY[name::text] AS name_path
     FROM public.departments
@@ -88,7 +83,6 @@ FROM (VALUES
 JOIN department_paths ON department_paths.name_path = sample.department_path
 ORDER BY sample.sort_order;
 
--- Если в сопоставлении путей допущена ошибка, не сохраняем неполный набор.
 DO $$
 BEGIN
     IF (SELECT count(*) FROM public.departments) <> 8

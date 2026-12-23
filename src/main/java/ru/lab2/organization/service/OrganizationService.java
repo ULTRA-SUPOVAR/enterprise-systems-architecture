@@ -1,13 +1,14 @@
-package ru.lab1.organization.service;
+package ru.lab2.organization.service;
 
-import jakarta.ejb.Stateless;
-import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import jakarta.validation.Validator;
-import ru.lab1.organization.model.Department;
-import ru.lab1.organization.model.Employee;
+import ru.lab2.organization.model.Department;
+import ru.lab2.organization.model.Employee;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -19,25 +20,27 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Операции справочника в транзакциях, управляемых сервером. */
-@Stateless
+/** Операции справочника. */
+@Service
+@Transactional(readOnly = true)
 public class OrganizationService {
 
-    @PersistenceContext(unitName = "Lab1PU")
+    @PersistenceContext
     private EntityManager entityManager;
 
-    @Inject
-    private Validator validator;
+    private final Validator validator;
+
+    public OrganizationService(Validator validator) {
+        this.validator = validator;
+    }
 
     public List<Department> findDepartments() {
-        // LEFT JOIN сохраняет корень, у которого нет родителя.
         return entityManager.createQuery(
                 "SELECT d FROM Department d LEFT JOIN FETCH d.parent ORDER BY d.name, d.id",
                 Department.class).getResultList();
     }
 
     public List<Employee> findEmployees() {
-        // Подразделение загружается до завершения транзакции EJB.
         return entityManager.createQuery(
                 "SELECT e FROM Employee e JOIN FETCH e.department ORDER BY e.fullName, e.id",
                 Employee.class).getResultList();
@@ -45,13 +48,13 @@ public class OrganizationService {
 
     public Department findDepartment(Long id) {
         if (id == null || id <= 0) {
-            throw new BusinessException("Подразделение не найдено.");
+            throw new EntityNotFoundException("Подразделение не найдено.");
         }
         List<Department> result = entityManager.createQuery(
                 "SELECT d FROM Department d LEFT JOIN FETCH d.parent WHERE d.id = :id",
                 Department.class).setParameter("id", id).getResultList();
         if (result.isEmpty()) {
-            throw new BusinessException("Подразделение не найдено.");
+            throw new EntityNotFoundException("Подразделение не найдено.");
         }
         return result.getFirst();
     }
@@ -82,6 +85,7 @@ public class OrganizationService {
         return departments.stream().filter(d -> !excluded.contains(d.getId())).toList();
     }
 
+    @Transactional
     public Long createDepartment(String name, String description, Long parentId) {
         String normalizedName = normalizeName(name);
         String normalizedDescription = normalizeDescription(description);
@@ -99,6 +103,7 @@ public class OrganizationService {
         return department.getId();
     }
 
+    @Transactional
     public void updateDepartment(Long id, String name, String description, Long parentId) {
         String normalizedName = normalizeName(name);
         String normalizedDescription = normalizeDescription(description);
@@ -123,6 +128,7 @@ public class OrganizationService {
         entityManager.flush();
     }
 
+    @Transactional
     public void deleteDepartment(Long id) {
         Department root = lockRoot();
         Department department = findDepartment(id);
@@ -147,28 +153,31 @@ public class OrganizationService {
 
     public Employee findEmployee(Long id) {
         if (id == null || id <= 0) {
-            throw new BusinessException("Сотрудник не найден.");
+            throw new EntityNotFoundException("Сотрудник не найден.");
         }
         List<Employee> result = entityManager.createQuery(
                         "SELECT e FROM Employee e JOIN FETCH e.department WHERE e.id = :id", Employee.class)
                 .setParameter("id", id).getResultList();
         if (result.isEmpty()) {
-            throw new BusinessException("Сотрудник не найден.");
+            throw new EntityNotFoundException("Сотрудник не найден.");
         }
         return result.getFirst();
     }
 
+    @Transactional
     public Long createEmployee(String fullName, String email, String jobTitle, Long departmentId) {
         return saveEmployee(null, fullName, email, jobTitle, departmentId);
     }
 
+    @Transactional
     public void updateEmployee(Long id, String fullName, String email, String jobTitle, Long departmentId) {
         if (id == null) {
-            throw new BusinessException("Сотрудник не найден.");
+            throw new EntityNotFoundException("Сотрудник не найден.");
         }
         saveEmployee(id, fullName, email, jobTitle, departmentId);
     }
 
+    @Transactional
     public void deleteEmployee(Long id) {
         lockRoot();
         entityManager.remove(findEmployee(id));
@@ -180,7 +189,6 @@ public class OrganizationService {
         String normalizedTitle = requiredEmployeeText(jobTitle, 120, "Должность");
         String normalizedEmail = normalizeEmail(email);
 
-        // Та же блокировка согласует перевод сотрудника с удалением подразделения.
         Department root = lockRoot();
         Employee employee = id == null ? new Employee() : findEmployee(id);
         if (departmentId == null) {
@@ -237,7 +245,6 @@ public class OrganizationService {
     }
 
     private Department lockRoot() {
-        // Общая блокировка согласует изменения дерева и состава подразделений.
         List<Department> roots = entityManager.createQuery(
                         "SELECT d FROM Department d WHERE d.parent IS NULL", Department.class)
                 .setLockMode(LockModeType.PESSIMISTIC_WRITE)

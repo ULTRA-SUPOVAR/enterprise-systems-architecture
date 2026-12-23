@@ -1,4 +1,4 @@
-package ru.lab1.organization.model;
+package ru.lab2.organization.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,7 +36,6 @@ public class Department implements Serializable {
     @Column(name = "description", length = 500)
     private String description;
 
-    // У корня родитель отсутствует. Каскадное удаление не используется.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private Department parent;

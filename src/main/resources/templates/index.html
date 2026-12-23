@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Структура компании — ЛР2</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Архитектура корпоративных систем · ЛР2</p>
+            <h1>Структура компании</h1>
+            <p class="intro">Подразделения и сотрудники организации</p>
+        </div>
+        <a th:href="@{/}" class="button">Обновить данные</a>
+    </header>
+    <p th:if="${success}" th:text="${success}" class="message-success" role="status"></p>
+    <p th:if="${error}" th:text="${error}" class="message-error" role="alert"></p>
+    <dl class="summary">
+        <div><dt>Подразделения</dt><dd id="departmentCount" th:text="${#lists.size(departments)}"></dd></div>
+        <div><dt>Сотрудники</dt><dd id="employeeCount" th:text="${#lists.size(employees)}"></dd></div>
+    </dl>
+
+    <section class="card" aria-labelledby="departments-title">
+        <div class="section-heading">
+            <h2 id="departments-title">Подразделения</h2>
+            <a th:href="@{/departments/new}" class="button button-secondary">Добавить подразделение</a>
+        </div>
+        <p class="section-description">Отступ показывает уровень вложенности подразделения.</p>
+        <p th:if="${#lists.isEmpty(departments)}" class="empty-state">Подразделений пока нет.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Список подразделений">
+            <table id="departmentsTable" class="data-table" th:unless="${#lists.isEmpty(departments)}">
+                <thead><tr><th scope="col">Название</th><th scope="col">Родительское подразделение</th><th scope="col">Описание</th><th scope="col">Действия</th></tr></thead>
+                <tbody>
+                <tr th:each="department : ${departments}">
+                    <td><div class="department-label" th:style="'--depth: ' + ${depths[department.id]}">
+                        <span th:if="${department.parent != null}" class="tree-branch" aria-hidden="true">↳ </span>
+                        <span th:text="${department.name}"></span>
+                        <span th:if="${department.parent == null}" class="root-badge">Корень</span>
+                    </div></td>
+                    <td th:text="${department.parent == null ? '—' : department.parent.name}"></td>
+                    <td th:text="${#strings.isEmpty(department.description) ? '—' : department.description}"></td>
+                    <td><div class="row-actions">
+                        <a th:href="@{/departments/{id}/edit(id=${department.id})}" class="text-link">Изменить</a>
+                        <a th:if="${department.parent != null}"
+                           th:href="@{/departments/{id}/edit(id=${department.id})} + '#delete-section'"
+                           class="text-link text-danger">Удалить</a>
+                    </div></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="employees-title">
+        <div class="section-heading">
+            <h2 id="employees-title">Сотрудники</h2>
+            <a th:href="@{/employees/new}" class="button button-secondary">Добавить сотрудника</a>
+        </div>
+        <p th:if="${#lists.isEmpty(employees)}" class="empty-state">Сотрудников пока нет.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Список сотрудников">
+            <table id="employeesTable" class="data-table" th:unless="${#lists.isEmpty(employees)}">
+                <thead><tr><th scope="col">ФИО</th><th scope="col">Должность</th><th scope="col">Подразделение</th><th scope="col">Email</th><th scope="col">Действия</th></tr></thead>
+                <tbody>
+                <tr th:each="employee : ${employees}">
+                    <td th:text="${employee.fullName}"></td>
+                    <td th:text="${employee.jobTitle}"></td>
+                    <td th:text="${employee.department.name}"></td>
+                    <td th:text="${employee.email}"></td>
+                    <td><div class="row-actions">
+                        <a th:href="@{/employees/{id}/edit(id=${employee.id})}" class="text-link">Изменить</a>
+                        <a th:href="@{/employees/{id}/edit(id=${employee.id})} + '#delete-section'"
+                           class="text-link text-danger">Удалить</a>
+                    </div></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p class="updated-at">Данные получены: <span th:text="${updatedAt}"></span></p>
+</main>
+</body>
+</html>

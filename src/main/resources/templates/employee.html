@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Сотрудник — Структура компании</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page page-form">
+    <header class="page-header">
+        <div><p class="eyebrow">Структура компании · ЛР2</p><h1>Сотрудник</h1></div>
+        <a th:href="@{/}" class="button button-secondary">К списку</a>
+    </header>
+    <p th:if="${error}" th:text="${error}" class="message-error" role="alert"></p>
+    <section class="card" aria-labelledby="form-title">
+        <h2 id="form-title" th:text="${editing ? 'Редактирование карточки' : 'Новый сотрудник'}"></h2>
+        <form id="employeeForm" method="post" th:object="${employeeForm}"
+              th:action="${editing} ? @{/employees/{id}(id=${employeeId})} : @{/employees}">
+            <ul th:if="${#fields.hasErrors('*')}" class="messages" role="alert">
+                <li th:each="message : ${#fields.errors('*')}" th:text="${message}" class="message-error"></li>
+            </ul>
+            <div class="field">
+                <label for="fullName">ФИО</label>
+                <input id="fullName" type="text" th:field="*{fullName}" maxlength="200" required th:errorclass="invalid">
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" th:field="*{email}" maxlength="254" required th:errorclass="invalid">
+            </div>
+            <div class="field">
+                <label for="jobTitle">Должность</label>
+                <input id="jobTitle" type="text" th:field="*{jobTitle}" maxlength="120" required th:errorclass="invalid">
+            </div>
+            <div class="field">
+                <label for="departmentId">Подразделение</label>
+                <select id="departmentId" th:field="*{departmentId}" required th:errorclass="invalid">
+                    <option value="">Выберите подразделение</option>
+                    <option th:each="department : ${departments}" th:value="${department.id}" th:text="${departmentLabels[department.id]}"></option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="button">Сохранить</button>
+                <a th:href="@{/}" class="button button-secondary">Отмена</a>
+            </div>
+        </form>
+    </section>
+    <section th:if="${editing}" id="delete-section" class="card danger-card" aria-labelledby="delete-title">
+        <h2 id="delete-title">Удаление сотрудника</h2>
+        <p>Будет удалена карточка: <strong th:text="${savedName}"></strong>.</p>
+        <form id="employeeDeleteForm" method="post" th:action="@{/employees/{id}/delete(id=${employeeId})}">
+            <div class="confirmation">
+                <input id="confirm" type="checkbox" name="confirm" value="true" required>
+                <label for="confirm">Подтверждаю удаление сотрудника</label>
+            </div>
+            <button type="submit" class="button button-danger">Удалить сотрудника</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
